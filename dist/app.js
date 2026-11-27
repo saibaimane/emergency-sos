@@ -28,29 +28,42 @@ const reset = document.querySelector('[data-action="reset"]');
 const installButton = document.querySelector("#install-app");
 const timeFormat = new Intl.DateTimeFormat([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
 
-let incident = readIncident();
+let incident = null;
+let syncTimer;
+let requestPending = false;
 
-function readIncident() {
+async function syncIncident() {
+  if (!navigator.onLine || requestPending) return;
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (saved && Object.hasOwn(stages, saved.stage) && Object.hasOwn(categories, saved.category)
-      && Array.isArray(saved.events) && saved.events.every((event) =>
-        event && Object.hasOwn(stages, event.stage) && Number.isFinite(event.at) && Math.abs(event.at) < 8.64e15)) {
-      return saved;
+    const response = await fetch("/api/sos", { cache: "no-store" });
+    if (!response.ok) throw new Error("Request sync failed");
+    const payload = await response.json();
+    if (JSON.stringify(payload.incident) !== JSON.stringify(incident)) {
+      incident = payload.incident;
+      render();
     }
+    announcement.textContent = payload.incident ? stages[payload.incident.stage].title : "";
   } catch {
-    // Keep the current tab usable if storage is unavailable.
+    announcement.textContent = "Could not sync with the hospital. Check your connection.";
   }
-  return null;
 }
 
-function persist(next) {
-  incident = next;
+async function updateIncident(method, body) {
+  requestPending = true;
   try {
-    if (next) localStorage.setItem(storageKey, JSON.stringify(next));
-    else localStorage.removeItem(storageKey);
+    const response = await fetch("/api/sos", {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    if (!response.ok) throw new Error("Request could not be saved");
+    incident = (await response.json()).incident;
+    render(true);
   } catch {
-    // This tab can still run the practice workflow.
+    announcement.textContent = "Could not save this update. Check your connection and retry.";
+    window.setTimeout(syncIncident, 500);
+  } finally {
+    requestPending = false;
   }
 }
 
@@ -108,7 +121,7 @@ function render(focusHeading = false) {
   const view = ["requester", "hospital"].includes(hash) ? hash : "choose";
   const hospital = view === "hospital";
   context.hidden = view === "choose";
-  reset.hidden = !incident;
+  reset.hidden = view !== "requester" || !incident;
 
   let content = choicePage();
   if (view !== "choose") {
@@ -136,35 +149,27 @@ function render(focusHeading = false) {
   if (focusHeading) heading.focus();
 }
 
-screen.addEventListener("submit", (event) => {
+screen.addEventListener("submit", async (event) => {
   event.preventDefault();
   const category = new FormData(event.target).get("category");
   if (incident || !Object.hasOwn(categories, category)) return;
-  persist({ stage: "waiting", category, events: [{ stage: "waiting", at: Date.now() }] });
-  render(true);
+  await updateIncident("POST", { category });
 });
 
-document.addEventListener("click", (event) => {
+document.addEventListener("click", async (event) => {
   const button = event.target.closest("button[data-action]");
   if (!button || !incident) return;
   if (button.dataset.action === "reset") {
-    persist(null);
+    await updateIncident("DELETE");
   } else {
     if (button.dataset.stage !== incident.stage) return;
     const stage = nextStage[incident.stage];
     if (!stage) return;
-    persist({ ...incident, stage, events: [...incident.events, { stage, at: Date.now() }] });
+    await updateIncident("PATCH", { stage });
   }
-  render(true);
 });
 
 window.addEventListener("hashchange", () => render(true));
-window.addEventListener("storage", (event) => {
-  if (event.storageArea !== localStorage || (event.key !== storageKey && event.key !== null)) return;
-  incident = readIncident();
-  render(screen.contains(document.activeElement));
-  announcement.textContent = incident ? stages[incident.stage].title : "Practice request reset";
-});
 
 function showConnection() {
   document.querySelector("#offline").hidden = navigator.onLine;
@@ -172,6 +177,7 @@ function showConnection() {
 
 window.addEventListener("online", showConnection);
 window.addEventListener("offline", showConnection);
+window.addEventListener("online", syncIncident);
 
 let installPrompt;
 
@@ -243,3 +249,6 @@ showConnection();
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js").catch((error) => console.warn("Offline setup failed", error));
 }
+
+syncIncident();
+syncTimer = window.setInterval(syncIncident, 2500);

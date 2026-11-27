@@ -37,6 +37,7 @@ a { color: var(--teal); }
   font-size: .8rem;
   font-weight: 650;
 }
+.install-button { min-height: 44px; padding: 8px 12px; border: 1px solid #75afb0; border-radius: 8px; background: transparent; color: white; font-weight: 700; }
 
 main { padding-top: 24px; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
 nav { display: inline-flex; gap: 4px; border-radius: 12px; padding: 4px; background: #e5edf1; margin-bottom: 20px; }

@@ -25,6 +25,7 @@ const context = document.querySelector("#context");
 const dispatch = document.querySelector("#dispatch");
 const announcement = document.querySelector("#announcement");
 const reset = document.querySelector('[data-action="reset"]');
+const installButton = document.querySelector("#install-app");
 const timeFormat = new Intl.DateTimeFormat([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
 
 let incident = readIncident();
@@ -171,6 +172,26 @@ function showConnection() {
 
 window.addEventListener("online", showConnection);
 window.addEventListener("offline", showConnection);
+
+let installPrompt;
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  installPrompt = event;
+  installButton.hidden = false;
+});
+
+window.addEventListener("appinstalled", () => {
+  installPrompt = null;
+  installButton.hidden = true;
+});
+
+installButton.addEventListener("click", async () => {
+  if (!installPrompt) return;
+  await installPrompt.prompt();
+  installPrompt = null;
+  installButton.hidden = true;
+});
 
 function drawPickupMap() {
   const map = document.querySelector("#map");

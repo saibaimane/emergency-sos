@@ -82,6 +82,7 @@ canvas { width: 100%; height: auto; display: block; }
 .timeline time { display: block; color: var(--muted); font-size: .875rem; }
 footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; color: var(--muted); font-size: .875rem; }
 .text-button { padding: 5px; min-height: 48px; border: 0; background: transparent; color: #00595c; text-decoration: underline; white-space: nowrap; }
+.back-link { display: inline-flex; align-items: center; min-height: 48px; margin: 8px 4px; color: #475569; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (max-width: 720px) {

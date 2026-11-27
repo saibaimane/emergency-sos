@@ -26,6 +26,7 @@ const dispatch = document.querySelector("#dispatch");
 const announcement = document.querySelector("#announcement");
 const reset = document.querySelector('[data-action="reset"]');
 const links = [...document.querySelectorAll("nav [data-view]")];
+const roleNav = document.querySelector("#role-nav");
 const timeFormat = new Intl.DateTimeFormat([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
 
 let incident = readIncident();
@@ -107,6 +108,7 @@ function render(focusHeading = false) {
   const hash = location.hash.slice(1);
   const view = links.some((link) => link.dataset.view === hash) ? hash : "choose";
   const hospital = view === "hospital";
+  roleNav.hidden = view === "choose";
   for (const link of links) {
     if (link.dataset.view === view) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -124,7 +126,8 @@ function render(focusHeading = false) {
     else content = requesterPage();
   }
   const history = incident && view !== "choose" ? requestHistory() : "";
-  screen.innerHTML = `<section class="card" aria-labelledby="page-title">${content}</section>${history}`;
+  screen.innerHTML = `<section class="card" aria-labelledby="page-title">${content}</section>${history}
+    ${view !== "choose" ? '<a class="back-link" href="#choose">Change role</a>' : ""}`;
   const heading = screen.querySelector("h1");
   heading.id = "page-title";
   document.title = `${heading.textContent} · Emergency SOS`;

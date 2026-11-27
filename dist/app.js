@@ -25,7 +25,6 @@ const context = document.querySelector("#context");
 const dispatch = document.querySelector("#dispatch");
 const announcement = document.querySelector("#announcement");
 const reset = document.querySelector('[data-action="reset"]');
-const links = [...document.querySelectorAll("nav [data-view]")];
 const timeFormat = new Intl.DateTimeFormat([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
 
 let incident = readIncident();
@@ -105,12 +104,8 @@ function requestHistory() {
 
 function render(focusHeading = false) {
   const hash = location.hash.slice(1);
-  const view = links.some((link) => link.dataset.view === hash) ? hash : "choose";
+  const view = ["requester", "hospital"].includes(hash) ? hash : "choose";
   const hospital = view === "hospital";
-  for (const link of links) {
-    if (link.dataset.view === view) link.setAttribute("aria-current", "page");
-    else link.removeAttribute("aria-current");
-  }
   context.hidden = view === "choose";
   reset.hidden = !incident;
 

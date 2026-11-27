@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Emergency SOS Practice",
+  "short_name": "SOS Practice",
+  "description": "Practice sending a fictional SOS and coordinating hospital help.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#073f45",
+  "background_color": "#f4f7fa",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

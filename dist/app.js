@@ -121,7 +121,7 @@ function render(focusHeading = false) {
   const view = ["requester", "hospital"].includes(hash) ? hash : "choose";
   const hospital = view === "hospital";
   context.hidden = view === "choose";
-  reset.hidden = view !== "requester" || !incident;
+  reset.hidden = view === "choose";
 
   let content = choicePage();
   if (view !== "choose") {
@@ -158,11 +158,12 @@ screen.addEventListener("submit", async (event) => {
 
 document.addEventListener("click", async (event) => {
   const button = event.target.closest("button[data-action]");
-  if (!button || !incident) return;
+  if (!button) return;
   if (button.dataset.action === "reset") {
+    if (!window.confirm("Reset the shared practice demo for everyone? This clears the current request.")) return;
     await updateIncident("DELETE");
   } else {
-    if (button.dataset.stage !== incident.stage) return;
+    if (!incident || button.dataset.stage !== incident.stage) return;
     const stage = nextStage[incident.stage];
     if (!stage) return;
     await updateIncident("PATCH", { stage });

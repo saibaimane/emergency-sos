@@ -1,5 +1,5 @@
 const prefix = "emergency-sos-practice-";
-const cacheName = `${prefix}1`;
+const cacheName = `${prefix}2`;
 const shell = new URL("./index.html", self.location);
 const assets = new Set(
   ["index.html", "app.js", "styles.css", "manifest.webmanifest", "icon-192.png", "icon-512.png"]
